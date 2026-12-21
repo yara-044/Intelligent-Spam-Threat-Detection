@@ -23,6 +23,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.svm import LinearSVC
 
 RANDOM_STATE = 42
+EXPECTED_DATASET_FILENAME = "CEAS_2008_prepared.csv"
 
 
 def sha256_file(path: Path) -> str:
@@ -133,20 +134,20 @@ def _candidate_models():
     return {
         "Multinomial Naive Bayes": (
             make_pipeline(MultinomialNB()),
-            {"classifier__alpha": [0.1, 0.3, 0.5, 1.0]},
+            {"classifier__alpha": [0.1, 0.5, 1.0]},
         ),
         "Logistic Regression": (
             make_pipeline(LogisticRegression(
                 max_iter=3000, class_weight="balanced",
                 solver="liblinear", random_state=RANDOM_STATE,
             )),
-            {"classifier__C": [0.5, 1.0, 2.0, 4.0]},
+            {"classifier__C": [0.5, 1.0, 2.0]},
         ),
         "Linear SVM": (
             make_pipeline(LinearSVC(
                 class_weight="balanced", random_state=RANDOM_STATE,
             )),
-            {"classifier__C": [0.25, 0.5, 1.0, 2.0]},
+            {"classifier__C": [0.5, 1.0, 2.0]},
         ),
     }
 
@@ -166,7 +167,7 @@ def train_custom_dataset(texts, labels):
     if y.nunique() != 2 or y.value_counts().min() < 10:
         raise ValueError("Please provide at least 10 unique messages for each class.")
     x_train, x_val, x_test, y_train, y_val, y_test = _split_three(x, y)
-    folds = min(5, int(y_train.value_counts().min()))
+    folds = min(3, int(y_train.value_counts().min()))
     if folds < 2:
         raise ValueError("Not enough training examples for cross-validation.")
 
@@ -224,13 +225,18 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    if args.data.name != EXPECTED_DATASET_FILENAME:
+        raise ValueError(
+            f"The original project model must be trained only with "
+            f"{EXPECTED_DATASET_FILENAME}; received {args.data.name!r}."
+        )
     dataset_sha256 = sha256_file(args.data)
     frame = load_data(args.data)
     class_counts = frame["label"].value_counts().to_dict()
     x_train, x_val, x_test, y_train, y_val, y_test = _split_three(
         frame["text"], frame["label_num"]
     )
-    folds = min(5, int(y_train.value_counts().min()))
+    folds = min(3, int(y_train.value_counts().min()))
     if folds < 2:
         raise ValueError("Not enough training examples for stratified cross-validation.")
 

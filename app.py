@@ -356,12 +356,21 @@ div[data-testid="stRadio"] label { color:#e8e4c5; }
 </style>
 """, unsafe_allow_html=True)
 
+def _sha256_file(path: Path) -> str:
+    """Hash a file incrementally to keep memory use low."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def model_ready() -> bool:
     """Accept only a model trained from the exact dataset currently configured in the app."""
     if not DATA_PATH.exists() or not MODEL_PATH.exists() or not METRICS_PATH.exists():
         return False
     try:
-        current_dataset_hash = hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()
+        current_dataset_hash = _sha256_file(DATA_PATH)
         saved = joblib.load(MODEL_PATH)
         if not isinstance(saved, dict):
             return False
@@ -1329,7 +1338,7 @@ elif page == "Custom Dataset Training":
 
                         elif prepared_data["label"].nunique() == 2:
                             st.warning(
-                                "Each class needs at least 5 valid messages for training."
+                                "Each class needs at least 10 unique valid messages for training."
                             )
 
                         if "custom_training_results" in st.session_state:
