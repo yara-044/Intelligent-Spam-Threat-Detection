@@ -709,9 +709,7 @@ if page == "Message Scanner":
             key="message_input"
         )
 
-        model_options = ["Original Project Model"] + list(
-            st.session_state.get("custom_trained_models", {}).keys()
-        )
+        
 
         
         active_model = model
@@ -824,14 +822,8 @@ elif page == "Email Security":
 
     if selected_account:
         st.success(f"Active mailbox: {selected_account}")
-        email_model_options = ["Original Project Model"] + list(
-            st.session_state.get("custom_trained_models", {}).keys()
-        )
-        selected_email_model = st.selectbox("Detection Model", email_model_options)
         active_email_model = model
-        if selected_email_model != "Original Project Model":
-            active_email_model = st.session_state["custom_trained_models"][selected_email_model]
-
+        selected_email_model = "Original Project Model"
         st.markdown("---")
         st.markdown("#### 🔍 Inbox Scanner")
         max_emails = st.number_input("Number of latest emails to scan", min_value=5,
