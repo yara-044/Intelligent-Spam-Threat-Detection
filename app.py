@@ -713,30 +713,23 @@ if page == "Message Scanner":
             st.session_state.get("custom_trained_models", {}).keys()
         )
 
-        selected_model = st.selectbox(
-            "🤖 Select Detection Model",
-            model_options
-        )
-
+        
         active_model = model
-
-        if selected_model != "Original Project Model":
-            active_model = st.session_state["custom_trained_models"][selected_model]
+        active_model_name = "Original Project Model"
 
         if st.button("⚡ ANALYZE MESSAGE", type="primary", use_container_width=True):
-           if not message.strip():
+            if not message.strip():
                 st.warning("Please enter a message first.")
-           else:
+            else:
                 try:
                     prediction, prediction_note = classify_message(active_model, message)
                     label = "spam" if prediction == 1 else "ham"
 
-                    # Display the analysis result
                     st.session_state["scan_result"] = {
                         "message": message,
                         "label": label,
                         "note": prediction_note,
-                        "model_name": selected_model
+                        "model_name": active_model_name
                     }
 
                     # Save scan to Supabase history
