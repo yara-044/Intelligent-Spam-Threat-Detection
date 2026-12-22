@@ -167,7 +167,7 @@ def train_custom_dataset(texts, labels):
     if y.nunique() != 2 or y.value_counts().min() < 10:
         raise ValueError("Please provide at least 10 unique messages for each class.")
     x_train, x_val, x_test, y_train, y_val, y_test = _split_three(x, y)
-    folds = min(3, int(y_train.value_counts().min()))
+    folds = 2
     if folds < 2:
         raise ValueError("Not enough training examples for cross-validation.")
 
