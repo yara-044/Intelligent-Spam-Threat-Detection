@@ -112,7 +112,7 @@ def tune_model(name: str, pipeline: Pipeline, parameter_grid: dict,
     """Tune using training data only; never inspect validation/test here."""
     cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=RANDOM_STATE)
     search = GridSearchCV(
-        pipeline, parameter_grid, scoring="f1", cv=cv, n_jobs=2,
+        pipeline, parameter_grid, scoring="f1", cv=cv, n_jobs=1,
         refit=True, error_score="raise",
     )
     search.fit(texts, labels)
@@ -184,7 +184,7 @@ def train_custom_dataset(texts, labels):
     # Random Forest is retained as a comparison, not used as a tuning shortcut on test data.
     rf = make_pipeline(RandomForestClassifier(
         n_estimators=150, max_features="sqrt", min_samples_leaf=2,
-        class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=2,
+        class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=1,
     ))
     rf.fit(x_train, y_train)
     tuned["Random Forest"] = rf
@@ -253,7 +253,7 @@ def main() -> None:
 
     rf = make_pipeline(RandomForestClassifier(
         n_estimators=150, max_features="sqrt", min_samples_leaf=2,
-        class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=2,
+        class_weight="balanced_subsample", random_state=RANDOM_STATE, n_jobs=1,
     ))
     rf.fit(x_train, y_train)
     tuned["Random Forest"] = rf
