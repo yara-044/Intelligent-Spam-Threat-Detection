@@ -758,7 +758,7 @@ if page == "Message Scanner":
         if result["label"] == "spam":
             st.markdown("<div class='result-spam'><div class='eyebrow' style='color:#ff8497'>⚠ THREAT ALERT</div><div class='result-title' style='color:#ff8497'>SPAM / SUSPICIOUS MESSAGE</div><div class='muted'>The trained model classified this message as SPAM.</div></div>", unsafe_allow_html=True)
         else:
-            st.markdown("<div class='result-safe'><div class='eyebrow'>✓ MESSAGE CLEARED</div><div class='result-title' style='color:#38d9c4'>HAM / LEGITIMATE MESSAGE</div><div class='muted'>The selected trained model classified this message as HAM.</div></div>", unsafe_allow_html=True)
+            st.markdown("<div class='result-safe'><div class='eyebrow'>✓ MESSAGE CLEARED</div><div class='result-title' style='color:#38d9c4'>HAM / LEGITIMATE MESSAGE</div><div class='muted'>The trained model classified this message as HAM.</div></div>", unsafe_allow_html=True)
         with st.expander("View analyzed message"):
             st.code(result["message"], language=None)
         st.caption(result.get("note", "Classified by the selected trained model."))
